@@ -255,7 +255,7 @@ nav button.on{color:var(--lime)}
 
 <script>
 'use strict';
-const APP_VERSION='14';
+const APP_VERSION='15';
 /* iOS-bug: na het typen (toetsenbord open en dicht) blijft een app op het beginscherm te kort,
    met een zwarte balk onderin. Opnieuw laten meten zodra het toetsenbord dicht is. */
 let maxVH=window.innerHeight;
@@ -739,6 +739,7 @@ function accountCard(){
     '<div class="row"><label>'+esc(S.name)+'<small>Gekoppeld aan GitHub'+(S.sync.login?' ('+esc(S.sync.login)+')':'')+'</small></label><span class="syncdot '+syncCls()+'"></span></div>'+
     '<p class="sub" id="syncmsg">'+esc(syncMsg||'Je voortgang wordt automatisch bijgewerkt.')+'</p>'+
     '<button class="btn ghost small" onclick="sync()">Nu synchroniseren</button>'+
+    '<button class="btn ghost small" onclick="showToken(this)">Token tonen voor ander toestel</button>'+
     '<button class="btn danger small" onclick="disconnect()">Ontkoppelen op dit toestel</button></div>';
   return '<div class="card"><h3>Account</h3><p class="sub">Koppel je GitHub-account om je voortgang op je telefoon en pc gelijk te houden. Gebruik op elk toestel dezelfde token.</p>'+
     '<div class="field"><label>Naam</label><input id="a-name" value="'+esc(S.name)+'"></div>'+
@@ -756,6 +757,11 @@ async function connect(){
   if(nm!==S.name){S.name=nm;S.setUpd=Date.now();}
   saveLocal();renderSet();await sync();renderAll();
 }
+function showToken(btn){if(!S.sync||!S.sync.token)return;
+  sheet('<h2>Je token</h2><p class="sub">Plak deze op je andere toestel bij Instellingen > Account. Deel hem met niemand.</p>'+
+    '<div class="field"><textarea id="tok-t" rows="2" readonly>'+esc(S.sync.token)+'</textarea></div>'+
+    '<button class="btn" onclick="const t=$(\'#tok-t\');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){};this.textContent=\'Gekopieerd\'">Kopieer</button>'+
+    '<button class="btn ghost small" onclick="closeSheet()">Sluiten</button>');}
 function disconnect(){S.sync=null;syncMsg='';syncErr=false;saveLocal();renderAll();}
 function unmark(id){delete S.done[id];S.tomb[id]=Date.now();save();closeSheet();renderAll();}
 

@@ -255,7 +255,7 @@ nav button.on{color:var(--lime)}
 
 <script>
 'use strict';
-const APP_VERSION='13';
+const APP_VERSION='14';
 /* iOS-bug: na het typen (toetsenbord open en dicht) blijft een app op het beginscherm te kort,
    met een zwarte balk onderin. Opnieuw laten meten zodra het toetsenbord dicht is. */
 let maxVH=window.innerHeight;
@@ -283,7 +283,7 @@ const PLAN=[
    {t:'3x 7 min rennen, 2 min wandelen',main:rep(3,R(7),W(2))},
    {t:'2x 10 min rennen, 2 min wandelen',main:rep(2,R(10),W(2))},
    {t:'15 min rennen, 2 min wandelen, 10 min rennen',main:[R(15),W(2),R(10)]}]},
- {note:'Vanaf nu zonder wandelpauzes',runs:[
+ {note:'Laatste wandelpauzes in run 1, daarna aan een stuk',runs:[
    {t:'2x 12 min rennen, 2 min wandelen',main:rep(2,R(12),W(2))},
    {t:'20 min aan een stuk',main:[R(20)]},
    {t:'25 min aan een stuk',main:[R(25)]}]},

@@ -255,7 +255,7 @@ nav button.on{color:var(--lime)}
 
 <script>
 'use strict';
-const APP_VERSION='12';
+const APP_VERSION='13';
 /* iOS-bug: na het typen (toetsenbord open en dicht) blijft een app op het beginscherm te kort,
    met een zwarte balk onderin. Opnieuw laten meten zodra het toetsenbord dicht is. */
 let maxVH=window.innerHeight;
@@ -357,7 +357,7 @@ function segsFor(r){const a=[];const st=S.settings;
   r.main.forEach(x=>a.push({...x}));
   if(!r.race&&st.cool>0)a.push({k:'cool',s:st.cool*60});return a;}
 const byId=id=>ALL.find(r=>r.id===id);
-const nextRun=()=>ALL.find(r=>!S.done[r.id]);
+const nextRun=()=>{const cw=curWeek();return ALL.find(r=>r.w>=cw&&!S.done[r.id])||ALL.find(r=>!S.done[r.id]);};
 function curWeek(){const d=Math.floor((today()-pd(S.settings.start))/864e5);return Math.min(12,Math.max(1,Math.floor(d/7)+1));}
 function weekStart(w){const d=pd(S.settings.start);d.setDate(d.getDate()+(w-1)*7);return d;}
 function stripHTML(segs){return segs.map(x=>'<i style="flex:'+(x.s||600)+' 1 0;background:'+KIND[x.k].c+'"></i>').join('');}
@@ -397,6 +397,7 @@ function renderHome(){
   $('#v-home').innerHTML=h;
 }
 
+function weekDone(w){const now=Date.now();PLAN[w-1].runs.forEach(r=>{if(!S.done[r.id]){S.done[r.id]={date:iso(new Date()),km:0,secs:0,feel:0,note:'Afgevinkt',upd:now};delete S.tomb[r.id];}});save();renderAll();}
 function shiftWeeks(n){const d=pd(S.settings.start);d.setDate(d.getDate()+7*n);setS('start',iso(d));renderAll();}
 function planWarning(){const end=weekStart(12);end.setDate(end.getDate()+5);const race=pd(S.settings.race);
   const diff=Math.round((end-race)/864e5/7);
@@ -412,7 +413,9 @@ function renderPlan(){
     (wn?'<p class="warn">'+esc(wn)+'</p>':'')+
     '<div class="shift"><button class="btn ghost small" onclick="shiftWeeks(-1)">1 week eerder</button><button class="btn small" onclick="shiftWeeks(1)">1 week later</button></div></div>';
   PLAN.forEach((w,i)=>{const ws=weekStart(i+1);
-    h+='<div class="week'+(i+1===cw?' cur':'')+'"><div class="wkhead"><b>Week '+(i+1)+'</b><span>vanaf ma '+fd(ws)+'</span></div>'+
+    const open=w.runs.filter(r=>!S.done[r.id]).length;
+    h+='<div class="week'+(i+1===cw?' cur':'')+'"><div class="wkhead"><b>Week '+(i+1)+'</b><span>vanaf ma '+fd(ws)+
+      (open&&i+1<=cw?' · <button style="color:var(--lime);font-weight:700;font-size:12px" onclick="weekDone('+(i+1)+')">week afvinken</button>':'')+'</span></div>'+
       (w.note?'<div class="wknote">'+esc(w.note)+'</div>':'');
     w.runs.forEach(r=>{const d=S.done[r.id];
       h+='<button class="run'+(d?' done':'')+(r.race?' race':'')+'" onclick="openRun(\''+r.id+'\')"><span class="ck">'+(d?'&#10003;':'')+'</span>'+
@@ -469,7 +472,7 @@ function renderSet(){
    '<div class="card"><h3>Gegevens</h3><p class="sub">Alles staat alleen op dit toestel. Maak af en toe een back-up: iOS kan opslag van webapps wissen.</p>'+
    '<button class="btn ghost small" onclick="backup()">Back-up maken of terugzetten</button>'+
    '<button class="btn danger small" onclick="askReset()">Alles wissen</button></div>'+
-   '<p class="sub" style="text-align:center;margin:8px 0 20px">Nachtloper v2 · gemaakt voor de Nacht van Groningen</p>';
+   '<p class="sub" style="text-align:center;margin:8px 0 20px">Nachtloper versie '+APP_VERSION+' · gemaakt voor de Nacht van Groningen</p>';
 }
 
 /* ---------- sheet ---------- */
@@ -913,6 +916,10 @@ async function checkUpdate(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
+window.addEventListener('pageshow',()=>checkUpdate());
+window.addEventListener('focus',()=>checkUpdate());
+setInterval(()=>{if(document.visibilityState==='visible')checkUpdate();},120000);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!A&&!document.querySelector('#shade.on'))location.reload();});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});}
 checkUpdate();
 </script>
